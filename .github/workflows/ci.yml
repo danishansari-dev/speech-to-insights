@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install system audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
+
+      - name: Set up Python 3.11 and uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11.9"
+
+      - name: Install CPU PyTorch and project dependencies
+        run: |
+          uv pip install --system --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          uv pip install --system -e ".[eval,ui,dev]"
+
+      - name: Run Ruff lint checks
+        run: ruff check app benchmarks tests ui
+
+      - name: Run pytest suite with coverage
+        run: pytest --cov=app --cov-report=term-missing
