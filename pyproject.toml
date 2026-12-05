@@ -7,7 +7,7 @@ name = "speech-to-insights"
 version = "1.0.0"
 description = "Local-first, benchmarked multimodal audio-to-JSON ML pipeline."
 readme = "README.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "torch>=2.2.0",
     "torchaudio>=2.2.0",
