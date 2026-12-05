@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-to-insights"
+version = "1.0.0"
+description = "Local-first, benchmarked multimodal audio-to-JSON ML pipeline."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.2.0",
+    "torchaudio>=2.2.0",
+    "numpy>=1.26.0",
+    "transformers>=4.45.0",
+    "faster-whisper>=1.1.0",
+    "silero-vad>=5.1",
+    "outlines>=1.0.0",
+    "accelerate>=0.34.0",
+    "bitsandbytes>=0.44.0",
+    "pydantic>=2.7.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+eval = [
+    "jiwer>=3.0.0",
+    "rouge-score>=0.1.2",
+    "datasets>=2.20.0",
+    "sentence-transformers>=3.0.0",
+    "soundfile>=0.12.1",
+    "huggingface-hub>=0.24.0",
+]
+ui = [
+    "streamlit>=1.38.0",
+    "requests>=2.31.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "httpx>=0.27.0",
+    "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "benchmarks*", "ui*"]
+
+# Route Windows torch/torchaudio installs to CUDA 12.6 wheels so local GTX/RTX GPUs
+# get GPU acceleration automatically while Linux CI can select CPU wheels explicitly.
+[tool.uv.sources]
+torch = { index = "pytorch-cu126", marker = "sys_platform == 'win32'" }
+torchaudio = { index = "pytorch-cu126", marker = "sys_platform == 'win32'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI File()/Form()/Depends() calls in parameter defaults are idiomatic
