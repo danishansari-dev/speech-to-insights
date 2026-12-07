@@ -61,11 +61,13 @@ See [`.env.example`](.env.example) for all tunable environment variables.
 | Quantized (`O1`) | `faster-whisper` | INT8 | Off | 32.80 | 26.87 | **0.143** | **0.309** |
 | Production (`O2`) | `faster-whisper` | INT8 | On | **30.40** | **24.13** | 0.173 | 0.661 |
 
-#### Structured Extraction Benchmark (`Qwen2.5-1.5B-Instruct`)
-| Mode | JSON Schema Validity (%) | ROUGE-1 | ROUGE-L | Action-Item F1 | Mean Latency (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Unconstrained Prompting | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
-| Schema-Constrained (`Outlines` + Pydantic) | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
+#### Structured Extraction Benchmark (`Qwen2.5-1.5B-Instruct`, FP16 on Tesla T4)
+| Mode | Dataset | First-Try JSON Validity (%) | ROUGE-1 | ROUGE-L | Action-Item F1 | Mean Latency (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Unconstrained Prompting | `meeting_eval` (30) | 13.3% | 0.378 | 0.265 | 0.319 | 8.69 |
+| Schema-Constrained (`Outlines` + Pydantic) | `meeting_eval` (30) | **100.0%** | 0.350 | 0.249 | 0.224 | **6.21** |
+| Unconstrained Prompting | `dialogsum` (50) | 0.0% | 0.222 | 0.169 | N/A | 7.78 |
+| Schema-Constrained (`Outlines` + Pydantic) | `dialogsum` (50) | **100.0%** | 0.186 | 0.156 | N/A | **5.29** |
 
 ### 2. Local Verification Smoke Benchmarks (`--limit 5`, GTX 1650 4 GB VRAM / 7.68 GB RAM)
 Measured directly on Windows 10 (`Python 3.11.9`, `torch 2.14.1+cu126`, `faster-whisper 1.2.1`, `outlines 1.3.3`, `bitsandbytes 0.50.2`):
