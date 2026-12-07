@@ -42,16 +42,24 @@ See [`.env.example`](.env.example) for all tunable environment variables.
 
 ## Benchmarks
 
-### 1. Cloud GPU Target Benchmarks (`--limit 50`, T4 16 GB VRAM)
-*Run [`benchmarks/run_benchmarks.ipynb`](benchmarks/run_benchmarks.ipynb) on Google Colab, Kaggle, or Lightning AI Studio to populate full 50-clip T4 results.*
+### 1. Cloud GPU Benchmarks (Google Colab Tesla T4, 15,360 MiB VRAM)
+*Measured on Google Colab (`Python 3.13.16`, `CUDA 13.0` + `nvidia-cublas-cu12`, `DEVICE=cuda`, `KEEP_MODELS_LOADED=true`). Reproduce via [`benchmarks/run_benchmarks.ipynb`](benchmarks/run_benchmarks.ipynb).*
 
-#### ASR Benchmark (LibriSpeech `test.clean` / AMI `ihm`)
-| Configuration | Backend | Precision | Silero VAD | WER (%) | RTF | Peak VRAM (MB) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| Baseline (`B1`) | PyTorch `whisper-small` | FP16 | Off | *TBD* | *TBD* | *TBD* |
-| Baseline + VAD (`B2`) | PyTorch `whisper-small` | FP16 | On | *TBD* | *TBD* | *TBD* |
-| Quantized (`O1`) | `faster-whisper` | INT8 | Off | *TBD* | *TBD* | *TBD* |
-| Production (`O2`) | `faster-whisper` | INT8 | On | *TBD* | *TBD* | *TBD* |
+#### ASR Benchmark — LibriSpeech `test.clean` (50 clips)
+| Configuration | Backend | Precision | Silero VAD | WER (%) | CER (%) | RTF | p95 Latency (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline (`B1`) | PyTorch `whisper-small` | FP16 | Off | 4.08 | 1.74 | 0.087 | 1.100 |
+| Baseline + VAD (`B2`) | PyTorch `whisper-small` | FP16 | On | 4.08 | 1.72 | 0.105 | 1.369 |
+| Quantized (`O1`) | `faster-whisper` | INT8 | Off | 4.73 | 1.94 | **0.042** | **0.469** |
+| Production (`O2`) | `faster-whisper` | INT8 | On | **4.19** | **1.66** | 0.071 | 1.045 |
+
+#### ASR Benchmark — AMI Meeting Corpus `ihm` (30 clips)
+| Configuration | Backend | Precision | Silero VAD | WER (%) | CER (%) | RTF | p95 Latency (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline (`B1`) | PyTorch `whisper-small` | FP16 | Off | 400.80 | 349.36 | 0.460 | 2.192 |
+| Baseline + VAD (`B2`) | PyTorch `whisper-small` | FP16 | On | 344.00 | 285.56 | 0.376 | 0.684 |
+| Quantized (`O1`) | `faster-whisper` | INT8 | Off | 32.80 | 26.87 | **0.143** | **0.309** |
+| Production (`O2`) | `faster-whisper` | INT8 | On | **30.40** | **24.13** | 0.173 | 0.661 |
 
 #### Structured Extraction Benchmark (`Qwen2.5-1.5B-Instruct`)
 | Mode | JSON Schema Validity (%) | ROUGE-1 | ROUGE-L | Action-Item F1 | Mean Latency (s) |
