@@ -1,5 +1,9 @@
 # Speech-to-Insights: Multimodal Audio-to-JSON ML Pipeline
 
+[![CI](https://github.com/danishansari-dev/speech-to-insights/actions/workflows/ci.yml/badge.svg)](https://github.com/danishansari-dev/speech-to-insights/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Docker](https://img.shields.io/badge/docker-ready-2496ED.svg)
+
 A local-first, benchmarked AI/ML pipeline that transforms raw audio (meetings, interviews, voice memos) into **validated structured JSON insights** (`executive_summary`, `key_topics`, `decisions`, `action_items`, `sentiment`).
 
 Unlike typical Whisper + API wrappers, this project pairs **PyTorch Silero VAD**, **CTranslate2 INT8 quantization (`faster-whisper`)**, and **schema-constrained open-weights LLM extraction (`Qwen2.5-1.5B-Instruct` + `Outlines` + Pydantic)**—complete with reproducible **WER, Real-Time Factor (RTF), ROUGE-L, Action-Item F1, and JSON schema validity benchmarks**.
