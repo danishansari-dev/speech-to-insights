@@ -18,18 +18,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
 
-      - name: Set up Python 3.11 and uv
+      - name: Set up uv
         uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.11.9"
 
       - name: Install CPU PyTorch and project dependencies
         run: |
-          uv pip install --system --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          uv pip install --system -e ".[eval,ui,dev]"
+          uv venv .venv --python 3.11.9
+          uv pip install --python .venv/bin/python \
+            --extra-index-url https://download.pytorch.org/whl/cpu \
+            --index-strategy unsafe-best-match \
+            -e ".[eval,ui,dev]"
 
       - name: Run Ruff lint checks
-        run: ruff check app benchmarks tests ui
+        run: .venv/bin/ruff check app benchmarks tests ui
 
       - name: Run pytest suite with coverage
-        run: pytest --cov=app --cov-report=term-missing
+        run: .venv/bin/pytest --cov=app --cov-report=term-missing
