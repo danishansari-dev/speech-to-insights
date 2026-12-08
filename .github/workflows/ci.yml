@@ -34,3 +34,23 @@ jobs:
 
       - name: Run pytest suite with coverage
         run: .venv/bin/pytest --cov=app --cov-report=term-missing
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image and verify /health
+        run: |
+          docker build -t speech-to-insights .
+          docker run -d --name s2i-ci -p 8000:8000 speech-to-insights
+          trap 'docker rm -f s2i-ci || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs s2i-ci
+          exit 1
